@@ -76,13 +76,14 @@ async def add_comment_to_state(ctx, draft_comment):
     current_state["draft_comment"] = draft_comment
     await ctx.set("state", current_state)
 
-async def add_context_to_state(ctx, key, value):
-    async with ctx.store.edit_state() as ctx_state:
-        ctx_state["state"]["context"][key] = value
+# async def add_context_to_state(ctx: Context, key, value):
+#     async with ctx.store.edit_state() as ctx_state:
+#         ctx_state["state"]["context"][key] = value
 
 async def add_final_review_to_state(ctx, final_review):
-    async with ctx.store.edit_state() as ctx_state:
-        ctx_state["state"]["final_review"] = final_review
+    current_state = await ctx.get("state")
+    current_state["final_review"] = final_review
+    await ctx.set("state", current_state)
 
 def post_final_comment(pr_number, final_comment, ):
     pr = repo.get_pull(number=pr_number)
@@ -94,7 +95,7 @@ tools = [
     FunctionTool.from_defaults(get_file_contents),
     FunctionTool.from_defaults(get_pr_details),
     FunctionTool.from_defaults(get_commit_details),
-    add_context_to_state,
+    # add_context_to_state,
 ]
 
 review_and_posting_agent = FunctionAgent(
