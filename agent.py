@@ -85,10 +85,17 @@ async def add_final_review_to_state(ctx, final_review):
     current_state["final_review"] = final_review
     await ctx.set("state", current_state)
 
-def post_final_comment(pr_number, final_comment, ):
-    pr = repo.get_pull(number=pr_number)
+def post_final_comment(pr_number: int, final_comment: str) -> str:
+    pr = repo.get_pull(number=int(pr_number))
+    # Without an `event`, GitHub creates a PENDING (draft) review, and a user can
+    # only have one pending review per PR -> 422 on the next attempt. Clear any
+    # leftover drafts, then submit the review immediately as a COMMENT.
+    for review in pr.get_reviews():
+        if review.state == "PENDING":
+            review.delete()
     commit = repo.get_commit(pr.head.sha)
-    pr.create_review(body=final_comment, commit=commit)
+    review = pr.create_review(body=final_comment, commit=commit, event="COMMENT")
+    return f"Review posted: {review.html_url}"
 
 
 tools = [
