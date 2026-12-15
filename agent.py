@@ -17,7 +17,7 @@ repo_url = "https://github.com/mtrupiano/recipes-api.git"
 dotenv.load_dotenv()
 
 llm = OpenAI(
-    model=os.getenv("OPENAI_MODEL") or "",
+    model="gpt-5.2",
     api_key=os.getenv("OPENAI_API_KEY"),
     api_base=os.getenv("OPENAI_BASE_URL"),
 )
